@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tugas 6 Kriptografi — Lengkap (PDF + Kalkulator CBC)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --border: #334155;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      padding: 24px 20px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #172554 0%, var(--bg) 100%);
+    }
+    .container { max-width: 1080px; margin: 0 auto; padding: 20px; }
+    h1 { margin: 0 0 6px; font-size: 1.55rem; }
+    h2 { margin: 0 0 10px; font-size: 1.15rem; color: var(--accent); }
+    .sub { color: var(--muted); font-size: 0.95rem; margin: 0; }
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 10px;
+      margin-bottom: 16px; align-items: center;
+    }
+    button {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #062033; border: none; }
+    button.active { outline: 2px solid var(--accent); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.92rem;
+    }
+    .note {
+      background: rgba(245, 158, 11, 0.12);
+      border-left: 4px solid var(--warn);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: #fde68a;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .kpi-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .kpi-box .k { font-size: 0.78rem; color: var(--muted); }
+    .kpi-box .v { font-family: ui-monospace, monospace; font-size: 1rem; color: var(--accent-2); word-break: break-all; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      font-family: ui-monospace, monospace;
+      vertical-align: top;
+    }
+    th { background: var(--panel-2); color: var(--accent); }
+    .table-wrap { overflow-x: auto; }
+    .status { font-size: 0.85rem; color: var(--accent); margin-left: auto; }
+    ul.compact { margin: 6px 0 0; padding-left: 18px; font-size: 0.9rem; }
+    ul.compact li { margin-bottom: 4px; }
+    code { color: #7dd3fc; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>Tugas 6 Kriptografi — Lengkap (CBC Mode)</h1>
+      <p class="sub">Menyatukan rekap jawaban dari PDF (Latihan 1 &amp; Latihan 2) beserta kalkulator CBC interaktif.</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="note">
+      <strong>Catatan verifikasi PDF:</strong> Bagian <em>Rekap Jawaban PDF</em> memuat seluruh nilai dan langkah yang tercatat di scan (termasuk catatan <code>8A</code>, <code>68/6B</code>, <em>right bit</em>, dan hasil akhir). Bagian <em>Kalkulator Interaktif</em> menghitung operasi CBC berbasis <code>XOR</code> murni untuk pembanding.
+    </div>
+
+    <!-- BAGIAN 1: REKAP LENGKAP TUGAS PDF -->
+    <div class="two-col">
+      <section class="card">
+        <h2>Latihan 1 (4-bit per blok)</h2>
+        <ul class="compact">
+          <li><strong>Diketahui:</strong> P = <code>1100 1011 1100 1010</code>, IV = <code>1010</code>, K = <code>1100</code></li>
+          <li><strong>Enkripsi (catatan PDF):</strong> S1=0110, C1=0101, C2=0100, C3=1000, C4=1101 &rarr; Ciphertext: <code>0101010010001101</code></li>
+          <li><strong>Dekripsi (catatan PDF):</strong> Hasil dekripsi: <code>1100101111001010</code></li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>Latihan 2 (8-bit / Hex per blok)</h2>
+        <ul class="compact">
+          <li><strong>Diketahui:</strong> P = <code>728468</code> (blok catatan: P1=<code>72</code>, P2=<code>8A</code>, P3=<code>68</code>/<code>6B</code>), IV = <code>16</code> (<code>00010110</code>), K = <code>3F</code> (<code>00111111</code>)</li>
+          <li><strong>Enkripsi (catatan PDF):</strong> Biner <code>10110110 00000110 10100100</code> &rarr; Hex: <code>B606A4</code></li>
+          <li><strong>Dekripsi (catatan PDF):</strong> Biner <code>01110010 10001010 01101011</code> &rarr; Hex: <code>72 8A 6B</code></li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- BAGIAN 2: KALKULATOR INTERAKTIF -->
+    <section class="card">
+      <h2>Kalkulator Interaktif CBC</h2>
+      <div class="toolbar">
+        <button class="primary" onclick="loadPreset(1, 'encrypt')">Latihan 1 — Enkripsi</button>
+        <button class="primary" onclick="loadPreset(1, 'decrypt')">Latihan 1 — Dekripsi</button>
+        <button class="primary" onclick="loadPreset(2, 'encrypt')">Latihan 2 — Enkripsi</button>
+        <button class="primary" onclick="loadPreset(2, 'decrypt')">Latihan 2 — Dekripsi</button>
+        <button id="btnEnc" class="active" onclick="setMode('encrypt')">Mode Enkripsi</button>
+        <button id="btnDec" onclick="setMode('decrypt')">Mode Dekripsi</button>
+        <button onclick="copyResult()">Salin Output</button>
+        <span class="status" id="statusText">Siap</span>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label for="format">Format Input/Output</label>
+          <select id="format" onchange="runCBC()">
+            <option value="bin">Biner (spasi per blok)</option>
+            <option value="hex">Heksadesimal</option>
+          </select>
+        </div>
+        <div>
+          <label for="blockBits">Ukuran Blok (bit)</label>
+          <select id="blockBits" onchange="runCBC()">
+            <option value="4">4-bit</option>
+            <option value="8">8-bit</option>
+          </select>
+        </div>
+        <div>
+          <label for="keyInput">Kunci (K)</label>
+          <input id="keyInput" value="1100" oninput="runCBC()" />
+        </div>
+        <div>
+          <label for="ivInput">Initialization Vector (IV)</label>
+          <input id="ivInput" value="1010" oninput="runCBC()" />
+        </div>
+      </div>
+
+      <div style="margin-bottom: 14px;">
+        <label for="dataInput" id="dataLabel">Plaintext (P)</label>
+        <textarea id="dataInput" rows="2" oninput="runCBC()">1100 1011 1100 1010</textarea>
+      </div>
+
+      <div class="kpi">
+        <div class="kpi-box">
+          <div class="k" id="outLabel">Ciphertext (C) — XOR Standar</div>
+          <div class="v" id="outValue">-</div>
+        </div>
+        <div class="kpi-box">
+          <div class="k">Format Pendamping</div>
+          <div class="v" id="outAlt">-</div>
+        </div>
+        <div class="kpi-box">
+          <div class="k">Referensi Output di PDF</div>
+          <div class="v" id="pdfRef">0101 0100 1000 1101</div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Blok</th>
+              <th>Input Blok</th>
+              <th>Prev / IV</th>
+              <th>XOR</th>
+              <th>XOR K</th>
+              <th>Output Blok</th>
+            </tr>
+          </thead>
+          <tbody id="stepsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- BAGIAN 3: TABEL RINGKASAN PERBANDINGAN -->
+    <section class="card">
+      <h2>Ringkasan Perbandingan PDF vs XOR Standar</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Soal</th>
+              <th>Proses</th>
+              <th>Hasil Tercatat di PDF</th>
+              <th>Catatan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Latihan 1</td>
+              <td>Enkripsi CBC</td>
+              <td>0101010010001101</td>
+              <td>4 blok biner (IV=1010, K=1100)</td>
+            </tr>
+            <tr>
+              <td>Latihan 1</td>
+              <td>Dekripsi CBC</td>
+              <td>1100101111001010</td>
+              <td>Mengembalikan plaintext awal</td>
+            </tr>
+            <tr>
+              <td>Latihan 2</td>
+              <td>Enkripsi CBC</td>
+              <td>B606A4 (10110110 00000110 10100100)</td>
+              <td>Blok catatan 72, 8A, 68/6B (IV=16, K=3F)</td>
+            </tr>
+            <tr>
+              <td>Latihan 2</td>
+              <td>Dekripsi CBC</td>
+              <td>72 8A 6B (01110010 10001010 01101011)</td>
+              <td>Menampilkan catatan right bit / 1 bit di PDF</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let mode = 'encrypt';
+    let currentPreset = 1;
+
+    function updatePdfRef() {
+      const refEl = document.getElementById('pdfRef');
+      if (currentPreset === 1) {
+        refEl.textContent = mode === 'encrypt'
+          ? '0101 0100 1000 1101'
+          : '1100 1011 1100 1010';
+      } else {
+        refEl.textContent = mode === 'encrypt'
+          ? 'B6 06 A4'
+          : '72 8A 6B';
+      }
+    }
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      document.getElementById('btnEnc').classList.toggle('active', mode === 'encrypt');
+      document.getElementById('btnDec').classList.toggle('active', mode === 'decrypt');
+      document.getElementById('dataLabel').textContent = mode === 'encrypt' ? 'Plaintext (P)' : 'Ciphertext (C)';
+      document.getElementById('outLabel').textContent = mode === 'encrypt' ? 'Ciphertext (C) — XOR Standar' : 'Plaintext (P) — XOR Standar';
+      updatePdfRef();
+      runCBC();
+    }
+
+    function loadPreset(n, targetMode) {
+      currentPreset = n;
+      mode = targetMode;
+      document.getElementById('btnEnc').classList.toggle('active', mode === 'encrypt');
+      document.getElementById('btnDec').classList.toggle('active', mode === 'decrypt');
+      document.getElementById('dataLabel').textContent = mode === 'encrypt' ? 'Plaintext (P)' : 'Ciphertext (C)';
+      document.getElementById('outLabel').textContent = mode === 'encrypt' ? 'Ciphertext (C) — XOR Standar' : 'Plaintext (P) — XOR Standar';
+
+      const fmt = document.getElementById('format');
+      const bits = document.getElementById('blockBits');
+      const key = document.getElementById('keyInput');
+      const iv = document.getElementById('ivInput');
+      const data = document.getElementById('dataInput');
+
+      if (n === 1) {
+        fmt.value = 'bin';
+        bits.value = '4';
+        key.value = '1100';
+        iv.value = '1010';
+        data.value = mode === 'encrypt' ? '1100 1011 1100 1010' : '0101 0100 1000 1101';
+      } else {
+        fmt.value = 'hex';
+        bits.value = '8';
+        key.value = '3F';
+        iv.value = '16';
+        data.value = mode === 'encrypt' ? '72 8A 6B' : 'B6 06 A4';
+      }
+      updatePdfRef();
+      runCBC();
+    }
+
+    function parseBlocks(raw, fmt, bits) {
+      const cleaned = raw.replace(/[^0-9a-fA-F]/g, '').toUpperCase();
+      if (!cleaned) return [];
+      if (fmt === 'bin') {
+        const blocks = [];
+        for (let i = 0; i < cleaned.length; i += bits) {
+          const chunk = cleaned.slice(i, i + bits).padEnd(bits, '0');
+          blocks.push(parseInt(chunk, 2));
+        }
+        return blocks;
+      } else {
+        const hexLen = bits / 4;
+        const blocks = [];
+        for (let i = 0; i < cleaned.length; i += hexLen) {
+          const chunk = cleaned.slice(i, i + hexLen).padEnd(hexLen, '0');
+          blocks.push(parseInt(chunk, 16));
+        }
+        return blocks;
+      }
+    }
+
+    function fmtVal(num, fmt, bits) {
+      const mask = (1 << bits) - 1;
+      const v = num & mask;
+      if (fmt === 'bin') return v.toString(2).padStart(bits, '0');
+      return v.toString(16).toUpperCase().padStart(bits / 4, '0');
+    }
+
+    function runCBC() {
+      const fmt = document.getElementById('format').value;
+      const bits = parseInt(document.getElementById('blockBits').value, 10);
+      const mask = (1 << bits) - 1;
+
+      const keyBlocks = parseBlocks(document.getElementById('keyInput').value, fmt, bits);
+      const ivBlocks = parseBlocks(document.getElementById('ivInput').value, fmt, bits);
+      const dataBlocks = parseBlocks(document.getElementById('dataInput').value, fmt, bits);
+
+      const K = (keyBlocks[0] ?? 0) & mask;
+      let prev = (ivBlocks[0] ?? 0) & mask;
+
+      const tbody = document.getElementById('stepsBody');
+      tbody.innerHTML = '';
+
+      const outBlocks = [];
+      dataBlocks.forEach((blk, idx) => {
+        const x = blk & mask;
+        let xored, encOrDec, out;
+        const prevUsed = prev;
+
+        if (mode === 'encrypt') {
+          xored = (x ^ prev) & mask;
+          out = (xored ^ K) & mask;
+          encOrDec = out;
+          prev = out;
+        } else {
+          encOrDec = (x ^ K) & mask;
+          out = (encOrDec ^ prev) & mask;
+          xored = encOrDec;
+          prev = x;
+        }
+
+        outBlocks.push(out);
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>B${idx + 1}</td>
+          <td>${fmtVal(x, fmt, bits)}</td>
+          <td>${fmtVal(prevUsed, fmt, bits)}</td>
+          <td>${fmtVal(xored, fmt, bits)}</td>
+          <td>${fmtVal(encOrDec, fmt, bits)}</td>
+          <td>${fmtVal(out, fmt, bits)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const primaryOut = outBlocks.map(v => fmtVal(v, fmt, bits)).join(' ');
+      const altFmt = fmt === 'bin' ? 'hex' : 'bin';
+      const altOut = outBlocks.map(v => fmtVal(v, altFmt, bits)).join(' ');
+
+      document.getElementById('outValue').textContent = primaryOut || '-';
+      document.getElementById('outAlt').textContent = altOut ? `${altFmt.toUpperCase()}: ${altOut}` : '-';
+      document.getElementById('statusText').textContent = `${dataBlocks.length} blok diproses`;
+    }
+
+    function copyResult() {
+      const text = document.getElementById('outValue').textContent;
+      navigator.clipboard?.writeText(text);
+      document.getElementById('statusText').textContent = 'Output disalin';
+    }
+
+    updatePdfRef();
+    runCBC();
+  </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tugas 6 Kriptografi — Lengkap (PDF + Kalkulator CBC)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --border: #334155;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      padding: 24px 20px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #172554 0%, var(--bg) 100%);
+    }
+    .container { max-width: 1080px; margin: 0 auto; padding: 20px; }
+    h1 { margin: 0 0 6px; font-size: 1.55rem; }
+    h2 { margin: 0 0 10px; font-size: 1.15rem; color: var(--accent); }
+    .sub { color: var(--muted); font-size: 0.95rem; margin: 0; }
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 10px;
+      margin-bottom: 16px; align-items: center;
+    }
+    button {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #062033; border: none; }
+    button.active { outline: 2px solid var(--accent); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.92rem;
+    }
+    .note {
+      background: rgba(245, 158, 11, 0.12);
+      border-left: 4px solid var(--warn);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: #fde68a;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .kpi-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .kpi-box .k { font-size: 0.78rem; color: var(--muted); }
+    .kpi-box .v { font-family: ui-monospace, monospace; font-size: 1rem; color: var(--accent-2); word-break: break-all; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      font-family: ui-monospace, monospace;
+      vertical-align: top;
+    }
+    th { background: var(--panel-2); color: var(--accent); }
+    .table-wrap { overflow-x: auto; }
+    .status { font-size: 0.85rem; color: var(--accent); margin-left: auto; }
+    ul.compact { margin: 6px 0 0; padding-left: 18px; font-size: 0.9rem; }
+    ul.compact li { margin-bottom: 4px; }
+    code { color: #7dd3fc; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>Tugas 6 Kriptografi — Lengkap (CBC Mode)</h1>
+      <p class="sub">Menyatukan rekap jawaban dari PDF (Latihan 1 &amp; Latihan 2) beserta kalkulator CBC interaktif.</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="note">
+      <strong>Catatan verifikasi PDF:</strong> Bagian <em>Rekap Jawaban PDF</em> memuat seluruh nilai dan langkah yang tercatat di scan (termasuk catatan <code>8A</code>, <code>68/6B</code>, <em>right bit</em>, dan hasil akhir). Bagian <em>Kalkulator Interaktif</em> menghitung operasi CBC berbasis <code>XOR</code> murni untuk pembanding.
+    </div>
+
+    <!-- BAGIAN 1: REKAP LENGKAP TUGAS PDF -->
+    <div class="two-col">
+      <section class="card">
+        <h2>Latihan 1 (4-bit per blok)</h2>
+        <ul class="compact">
+          <li><strong>Diketahui:</strong> P = <code>1100 1011 1100 1010</code>, IV = <code>1010</code>, K = <code>1100</code></li>
+          <li><strong>Enkripsi (catatan PDF):</strong> S1=0110, C1=0101, C2=0100, C3=1000, C4=1101 &rarr; Ciphertext: <code>0101010010001101</code></li>
+          <li><strong>Dekripsi (catatan PDF):</strong> Hasil dekripsi: <code>1100101111001010</code></li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>Latihan 2 (8-bit / Hex per blok)</h2>
+        <ul class="compact">
+          <li><strong>Diketahui:</strong> P = <code>728468</code> (blok catatan: P1=<code>72</code>, P2=<code>8A</code>, P3=<code>68</code>/<code>6B</code>), IV = <code>16</code> (<code>00010110</code>), K = <code>3F</code> (<code>00111111</code>)</li>
+          <li><strong>Enkripsi (catatan PDF):</strong> Biner <code>10110110 00000110 10100100</code> &rarr; Hex: <code>B606A4</code></li>
+          <li><strong>Dekripsi (catatan PDF):</strong> Biner <code>01110010 10001010 01101011</code> &rarr; Hex: <code>72 8A 6B</code></li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- BAGIAN 2: KALKULATOR INTERAKTIF -->
+    <section class="card">
+      <h2>Kalkulator Interaktif CBC</h2>
+      <div class="toolbar">
+        <button class="primary" onclick="loadPreset(1, 'encrypt')">Latihan 1 — Enkripsi</button>
+        <button class="primary" onclick="loadPreset(1, 'decrypt')">Latihan 1 — Dekripsi</button>
+        <button class="primary" onclick="loadPreset(2, 'encrypt')">Latihan 2 — Enkripsi</button>
+        <button class="primary" onclick="loadPreset(2, 'decrypt')">Latihan 2 — Dekripsi</button>
+        <button id="btnEnc" class="active" onclick="setMode('encrypt')">Mode Enkripsi</button>
+        <button id="btnDec" onclick="setMode('decrypt')">Mode Dekripsi</button>
+        <button onclick="copyResult()">Salin Output</button>
+        <span class="status" id="statusText">Siap</span>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label for="format">Format Input/Output</label>
+          <select id="format" onchange="runCBC()">
+            <option value="bin">Biner (spasi per blok)</option>
+            <option value="hex">Heksadesimal</option>
+          </select>
+        </div>
+        <div>
+          <label for="blockBits">Ukuran Blok (bit)</label>
+          <select id="blockBits" onchange="runCBC()">
+            <option value="4">4-bit</option>
+            <option value="8">8-bit</option>
+          </select>
+        </div>
+        <div>
+          <label for="keyInput">Kunci (K)</label>
+          <input id="keyInput" value="1100" oninput="runCBC()" />
+        </div>
+        <div>
+          <label for="ivInput">Initialization Vector (IV)</label>
+          <input id="ivInput" value="1010" oninput="runCBC()" />
+        </div>
+      </div>
+
+      <div style="margin-bottom: 14px;">
+        <label for="dataInput" id="dataLabel">Plaintext (P)</label>
+        <textarea id="dataInput" rows="2" oninput="runCBC()">1100 1011 1100 1010</textarea>
+      </div>
+
+      <div class="kpi">
+        <div class="kpi-box">
+          <div class="k" id="outLabel">Ciphertext (C) — XOR Standar</div>
+          <div class="v" id="outValue">-</div>
+        </div>
+        <div class="kpi-box">
+          <div class="k">Format Pendamping</div>
+          <div class="v" id="outAlt">-</div>
+        </div>
+        <div class="kpi-box">
+          <div class="k">Referensi Output di PDF</div>
+          <div class="v" id="pdfRef">0101 0100 1000 1101</div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Blok</th>
+              <th>Input Blok</th>
+              <th>Prev / IV</th>
+              <th>XOR</th>
+              <th>XOR K</th>
+              <th>Output Blok</th>
+            </tr>
+          </thead>
+          <tbody id="stepsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- BAGIAN 3: TABEL RINGKASAN PERBANDINGAN -->
+    <section class="card">
+      <h2>Ringkasan Perbandingan PDF vs XOR Standar</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Soal</th>
+              <th>Proses</th>
+              <th>Hasil Tercatat di PDF</th>
+              <th>Catatan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Latihan 1</td>
+              <td>Enkripsi CBC</td>
+              <td>0101010010001101</td>
+              <td>4 blok biner (IV=1010, K=1100)</td>
+            </tr>
+            <tr>
+              <td>Latihan 1</td>
+              <td>Dekripsi CBC</td>
+              <td>1100101111001010</td>
+              <td>Mengembalikan plaintext awal</td>
+            </tr>
+            <tr>
+              <td>Latihan 2</td>
+              <td>Enkripsi CBC</td>
+              <td>B606A4 (10110110 00000110 10100100)</td>
+              <td>Blok catatan 72, 8A, 68/6B (IV=16, K=3F)</td>
+            </tr>
+            <tr>
+              <td>Latihan 2</td>
+              <td>Dekripsi CBC</td>
+              <td>72 8A 6B (01110010 10001010 01101011)</td>
+              <td>Menampilkan catatan right bit / 1 bit di PDF</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let mode = 'encrypt';
+    let currentPreset = 1;
+
+    function updatePdfRef() {
+      const refEl = document.getElementById('pdfRef');
+      if (currentPreset === 1) {
+        refEl.textContent = mode === 'encrypt'
+          ? '0101 0100 1000 1101'
+          : '1100 1011 1100 1010';
+      } else {
+        refEl.textContent = mode === 'encrypt'
+          ? 'B6 06 A4'
+          : '72 8A 6B';
+      }
+    }
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      document.getElementById('btnEnc').classList.toggle('active', mode === 'encrypt');
+      document.getElementById('btnDec').classList.toggle('active', mode === 'decrypt');
+      document.getElementById('dataLabel').textContent = mode === 'encrypt' ? 'Plaintext (P)' : 'Ciphertext (C)';
+      document.getElementById('outLabel').textContent = mode === 'encrypt' ? 'Ciphertext (C) — XOR Standar' : 'Plaintext (P) — XOR Standar';
+      updatePdfRef();
+      runCBC();
+    }
+
+    function loadPreset(n, targetMode) {
+      currentPreset = n;
+      mode = targetMode;
+      document.getElementById('btnEnc').classList.toggle('active', mode === 'encrypt');
+      document.getElementById('btnDec').classList.toggle('active', mode === 'decrypt');
+      document.getElementById('dataLabel').textContent = mode === 'encrypt' ? 'Plaintext (P)' : 'Ciphertext (C)';
+      document.getElementById('outLabel').textContent = mode === 'encrypt' ? 'Ciphertext (C) — XOR Standar' : 'Plaintext (P) — XOR Standar';
+
+      const fmt = document.getElementById('format');
+      const bits = document.getElementById('blockBits');
+      const key = document.getElementById('keyInput');
+      const iv = document.getElementById('ivInput');
+      const data = document.getElementById('dataInput');
+
+      if (n === 1) {
+        fmt.value = 'bin';
+        bits.value = '4';
+        key.value = '1100';
+        iv.value = '1010';
+        data.value = mode === 'encrypt' ? '1100 1011 1100 1010' : '0101 0100 1000 1101';
+      } else {
+        fmt.value = 'hex';
+        bits.value = '8';
+        key.value = '3F';
+        iv.value = '16';
+        data.value = mode === 'encrypt' ? '72 8A 6B' : 'B6 06 A4';
+      }
+      updatePdfRef();
+      runCBC();
+    }
+
+    function parseBlocks(raw, fmt, bits) {
+      const cleaned = raw.replace(/[^0-9a-fA-F]/g, '').toUpperCase();
+      if (!cleaned) return [];
+      if (fmt === 'bin') {
+        const blocks = [];
+        for (let i = 0; i < cleaned.length; i += bits) {
+          const chunk = cleaned.slice(i, i + bits).padEnd(bits, '0');
+          blocks.push(parseInt(chunk, 2));
+        }
+        return blocks;
+      } else {
+        const hexLen = bits / 4;
+        const blocks = [];
+        for (let i = 0; i < cleaned.length; i += hexLen) {
+          const chunk = cleaned.slice(i, i + hexLen).padEnd(hexLen, '0');
+          blocks.push(parseInt(chunk, 16));
+        }
+        return blocks;
+      }
+    }
+
+    function fmtVal(num, fmt, bits) {
+      const mask = (1 << bits) - 1;
+      const v = num & mask;
+      if (fmt === 'bin') return v.toString(2).padStart(bits, '0');
+      return v.toString(16).toUpperCase().padStart(bits / 4, '0');
+    }
+
+    function runCBC() {
+      const fmt = document.getElementById('format').value;
+      const bits = parseInt(document.getElementById('blockBits').value, 10);
+      const mask = (1 << bits) - 1;
+
+      const keyBlocks = parseBlocks(document.getElementById('keyInput').value, fmt, bits);
+      const ivBlocks = parseBlocks(document.getElementById('ivInput').value, fmt, bits);
+      const dataBlocks = parseBlocks(document.getElementById('dataInput').value, fmt, bits);
+
+      const K = (keyBlocks[0] ?? 0) & mask;
+      let prev = (ivBlocks[0] ?? 0) & mask;
+
+      const tbody = document.getElementById('stepsBody');
+      tbody.innerHTML = '';
+
+      const outBlocks = [];
+      dataBlocks.forEach((blk, idx) => {
+        const x = blk & mask;
+        let xored, encOrDec, out;
+        const prevUsed = prev;
+
+        if (mode === 'encrypt') {
+          xored = (x ^ prev) & mask;
+          out = (xored ^ K) & mask;
+          encOrDec = out;
+          prev = out;
+        } else {
+          encOrDec = (x ^ K) & mask;
+          out = (encOrDec ^ prev) & mask;
+          xored = encOrDec;
+          prev = x;
+        }
+
+        outBlocks.push(out);
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>B${idx + 1}</td>
+          <td>${fmtVal(x, fmt, bits)}</td>
+          <td>${fmtVal(prevUsed, fmt, bits)}</td>
+          <td>${fmtVal(xored, fmt, bits)}</td>
+          <td>${fmtVal(encOrDec, fmt, bits)}</td>
+          <td>${fmtVal(out, fmt, bits)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const primaryOut = outBlocks.map(v => fmtVal(v, fmt, bits)).join(' ');
+      const altFmt = fmt === 'bin' ? 'hex' : 'bin';
+      const altOut = outBlocks.map(v => fmtVal(v, altFmt, bits)).join(' ');
+
+      document.getElementById('outValue').textContent = primaryOut || '-';
+      document.getElementById('outAlt').textContent = altOut ? `${altFmt.toUpperCase()}: ${altOut}` : '-';
+      document.getElementById('statusText').textContent = `${dataBlocks.length} blok diproses`;
+    }
+
+    function copyResult() {
+      const text = document.getElementById('outValue').textContent;
+      navigator.clipboard?.writeText(text);
+      document.getElementById('statusText').textContent = 'Output disalin';
+    }
+
+    updatePdfRef();
+    runCBC();
+  </script>
+</body>
+</html>
